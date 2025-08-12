@@ -1,7 +1,9 @@
-fastapi
-uvicorn
-transformers
-langchain-huggingface
-python-dotenv
-pydantic
-httpx
+langchain-google-genai~=2.1.5
+langchain-chroma
+chromadb
+fastapi~=0.115.13
+uvicorn~=0.34.3
+langchain~=0.3.27
+python-dotenv~=1.1.0
+pypdf
+pydantic~=2.11.7
