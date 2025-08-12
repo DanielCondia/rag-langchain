@@ -6,7 +6,8 @@ from dotenv import load_dotenv
 from rag.retrieval import build_rag_chain
 from src.base_models.Query import Query
 from src.rag.ingestion import load_and_chunk
-from src.rag.vector_store.vectorstore import get_vector_store, create_vector_store
+from src.rag.vector_store.vectorstore import get_vector_store, create_vector_store, find_cached_vector_store, \
+    save_cached_vector_store
 
 # Load environment variables
 load_dotenv()
@@ -41,13 +42,21 @@ def read_root():
 @app.post("/api/v1/conversations/")
 def get_message(message: Query):
     logger.info(f"Processing query for conversation {message.phone_number}: {message.question}")
+    response_cache = find_cached_vector_store(message.question)
+    print(response_cache)
+    if response_cache is not None:
+        return {
+            'phone_number': message.phone_number,
+            'query': message.question,
+            'response': response_cache
+        }
     chain = build_rag_chain(get_vector_store())
     result = chain.invoke(message.question)
-    
+    save_cached_vector_store(message.question, result.content)
     return {
         'phone_number': message.phone_number,
         'query': message.question,
-        'response': result
+        'response': result.content
     }
 
 @app.post("/api/v1/rag/load_documents/")

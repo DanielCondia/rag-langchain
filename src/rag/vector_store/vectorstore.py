@@ -38,3 +38,20 @@ def get_vector_store(persistence_directory=None):
     except Exception as e:
         logger.error(f"Error loading vector store: {str(e)}")
         raise
+
+def get_cached_vector_store():
+    return Chroma(collection_name='qa_cache', embedding_function=get_embeddings(), persist_directory='./chroma_db_cache')
+
+def find_cached_vector_store(question):
+    cache_db = get_cached_vector_store()
+    result = cache_db.similarity_search_with_score(question, k=1)
+    print(result)
+    if result:
+        doc, score = result[0]
+        if score <= 0.2:
+            return doc.metadata['answer']
+    return None
+
+def save_cached_vector_store(question, answer):
+    cache_db = get_cached_vector_store()
+    cache_db.add_texts([question], metadatas=[{'answer': answer}])
