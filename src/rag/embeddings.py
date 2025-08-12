@@ -1,19 +1,16 @@
 import os
 from dotenv import load_dotenv
 
-from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
+from langchain_huggingface import HuggingFaceEndpointEmbeddings
+from langchain_google_genai import ChatGoogleGenerativeAI
 
 # Load environment variables from .env file
 load_dotenv()
 
-def get_gemini_embeddings():
-    """
-    Returns a Gemini embeddings model for vector storage.
-    Uses the GOOGLE_API_KEY from environment variables.
-    """
-    return GoogleGenerativeAIEmbeddings(
-        model="models/embedding-001",
-        google_api_key=os.getenv("GOOGLE_API_KEY")
+def get_embeddings():
+    return HuggingFaceEndpointEmbeddings(
+        repo_id='BAAI/bge-m3',
+        huggingfacehub_api_token=os.getenv("HUGGINGFACEHUB_API_TOKEN")
     )
 
 def get_gemini_llm():

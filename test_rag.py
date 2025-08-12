@@ -17,7 +17,7 @@ sys.path.append(os.path.join(os.path.dirname(__file__), "src"))
 
 # Import the RAG components
 from src.rag.ingestion import load_and_chunk
-from src.rag.vectorstore import get_vector_store, create_vector_store
+from src.rag.vector_store.vectorstore import get_vector_store, create_vector_store
 from src.rag.retrieval import build_rag_chain
 
 # Load environment variables

@@ -1,18 +1,21 @@
-from langchain.chains import RetrievalQA
+from langsmith import Client
+from langchain_core.runnables import RunnablePassthrough
 from .embeddings import get_gemini_llm
+from dotenv import load_dotenv
+import os
 
+load_dotenv()
 
 def build_rag_chain(vector_store):
-    """
-    Builds a RAG chain using the Gemini language model and a vector store retriever.
-    
-    Args:
-        vector_store: The vector store to use for retrieval
-        
-    Returns:
-        A RetrievalQA chain
-    """
     llm = get_gemini_llm()
-    retriever = vector_store.as_retriever()
-    qa_chain = RetrievalQA.from_chain_type(llm=llm, retriever=retriever)
-    return qa_chain
+    client = Client(api_key=os.getenv("LANGSMITH_API_KEY"))
+    prompt = client.pull_prompt('rlm/rag-prompt', include_model=True)
+    retriever = vector_store.as_retriever(search_type='similarity', search_kwargs={'k': 5})
+    return (
+        {
+            'context': retriever,
+            'question': RunnablePassthrough()
+        }
+        | prompt
+        | llm
+    )

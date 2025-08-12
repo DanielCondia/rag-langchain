@@ -108,10 +108,11 @@ Este módulo construye la cadena RAG para responder consultas:
 
 ```python
 from dotenv import load_dotenv
+
 load_dotenv()
 
 from src.rag.ingestion import load_and_chunk
-from src.rag.vectorstore import create_vector_store
+from src.rag.vector_store.vectorstore import create_vector_store
 from src.rag.retrieval import build_rag_chain
 
 # Cargar documentos

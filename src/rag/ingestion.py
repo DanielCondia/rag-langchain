@@ -2,7 +2,7 @@
 
 from langchain.document_loaders import PyPDFLoader
 
-def load_and_chunk(pdf_path, chunk_size=1000, overlap=100):
+def load_and_chunk(pdf_path):
     loader = PyPDFLoader(pdf_path)
-    docs = loader.load_and_split(chunk_size=chunk_size, chunk_overlap=overlap)
+    docs = loader.load_and_split()
     return docs
