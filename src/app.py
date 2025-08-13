@@ -3,7 +3,7 @@ import os
 
 from fastapi import FastAPI
 from dotenv import load_dotenv
-from .rag.retrieval import build_rag_chain
+from src.rag.retrieval import build_rag_chain
 from src.base_models.Query import Query
 from src.rag.ingestion import load_and_chunk
 from src.rag.vector_store.vectorstore import get_vector_store, create_vector_store, find_cached_vector_store, \
