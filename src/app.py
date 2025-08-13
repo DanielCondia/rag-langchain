@@ -1,13 +1,14 @@
 import logging
 import os
-
-from fastapi import FastAPI
-from dotenv import load_dotenv
+import sys
+from multiprocessing import freeze_support, set_start_method
 from src.rag.retrieval import build_rag_chain
 from src.base_models.Query import Query
 from src.rag.ingestion import load_and_chunk
 from src.rag.vector_store.vectorstore import get_vector_store, create_vector_store, find_cached_vector_store, \
     save_cached_vector_store
+from fastapi import FastAPI
+from dotenv import load_dotenv
 
 # Load environment variables
 load_dotenv()
@@ -73,6 +74,7 @@ def load_documents():
             'message': 'Failed to load documents'
         }
 
-if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+if __name__ == '__main__':
+    freeze_support()
+    if sys.platform.startswith('win'):
+        set_start_method('spawn', force=True)

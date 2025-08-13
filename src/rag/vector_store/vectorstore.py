@@ -1,8 +1,18 @@
 import logging
 import os
+import sys
+from multiprocessing import freeze_support
 
 from langchain_chroma import Chroma
 from ..embeddings import get_embeddings
+
+# Add Windows multiprocessing support
+if __name__ == '__main__':
+    freeze_support()
+    if sys.platform.startswith('win'):
+        # Set the start method to 'spawn' for Windows
+        from multiprocessing import set_start_method
+        set_start_method('spawn', force=True)
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
