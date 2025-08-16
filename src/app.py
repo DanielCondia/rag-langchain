@@ -30,6 +30,8 @@ app = FastAPI(title="RAG Service with Gemini",
 
 
 logger = logging.getLogger(__name__)
+# Obtener la ruta del directorio base del proyecto
+BASE_DIR = pathlib.Path(__file__).resolve().parent.parent
 
 @app.get("/")
 def read_root():
@@ -75,9 +77,6 @@ def load_documents():
             'status': 'error',
             'message': 'Failed to load documents'
         }
-
-# Obtener la ruta del directorio base del proyecto
-BASE_DIR = pathlib.Path(__file__).resolve().parent.parent
 
 def get_load_pdf(pdf_path):
     # Unir el directorio base con la ruta relativa del PDF
