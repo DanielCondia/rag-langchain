@@ -1,6 +1,8 @@
 import logging
 import os
 import sys
+import pathlib
+
 from multiprocessing import freeze_support, set_start_method
 from src.rag.retrieval import build_rag_chain
 from src.base_models.Query import Query
@@ -62,7 +64,7 @@ def get_message(message: Query):
 
 @app.post("/api/v1/rag/load_documents/")
 def load_documents():
-    vector_store = create_vector_store(load_and_chunk('../data/preguntas_frecuentes.pdf'))
+    vector_store = create_vector_store(get_load_pdf('src/data/preguntas_frecuentes.pdf'))
     if vector_store is not None:
         return {
             'status': 'success',
@@ -74,7 +76,10 @@ def load_documents():
             'message': 'Failed to load documents'
         }
 
-if __name__ == '__main__':
-    freeze_support()
-    if sys.platform.startswith('win'):
-        set_start_method('spawn', force=True)
+# Obtener la ruta del directorio base del proyecto
+BASE_DIR = pathlib.Path(__file__).resolve().parent.parent
+
+def get_load_pdf(pdf_path):
+    # Unir el directorio base con la ruta relativa del PDF
+    full_path = BASE_DIR / pdf_path
+    return load_and_chunk(full_path)
