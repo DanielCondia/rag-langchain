@@ -39,7 +39,7 @@ def test_rag_pipeline():
     # Step 2: If no vector store exists, create a new one
     if vector_store is None:
         print("No existing vector store found. Creating a new one...")
-        docs = load_and_chunk('data/preguntas_frecuentes.pdf')
+        docs = load_and_chunk('src/data/preguntas_frecuentes.pdf')
         print(f"Loaded {len(docs)} document chunks")
         vector_store = create_vector_store(docs)
     else:

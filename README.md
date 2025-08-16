@@ -116,7 +116,7 @@ from src.rag.vector_store.vectorstore import create_vector_store
 from src.rag.retrieval import build_rag_chain
 
 # Cargar documentos
-docs = load_and_chunk('data/preguntas_frecuentes.pdf')
+docs = load_and_chunk('src/data/preguntas_frecuentes.pdf')
 
 # Crear almacén de vectores
 vector_store = create_vector_store(docs)
