@@ -1,8 +1,10 @@
+import json
 import logging
 import pathlib
 
 from langchain_chroma import Chroma
 from ..embeddings import get_embeddings
+from ...base_models.OutputResponse import OutputResponse
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
@@ -52,13 +54,19 @@ def get_cached_vector_store():
 
 def find_cached_vector_store(question):
     cache_db = get_cached_vector_store()
-    result = cache_db.similarity_search_with_score(question, k=1)
+    result = cache_db.similarity_search_with_score(question, k=2)
     if result:
         doc, score = result[0]
         if score <= 0.2:
-            return doc.metadata['answer']
+            try:
+                cached_data = json.loads(doc.metadata['output_response'])
+                return OutputResponse(**cached_data)
+            except (json.JSONDecoder, KeyError, TypeError) as e:
+                logger.error(f"Error decoding JSON: {str(e)}")
+                return None
     return None
 
-def save_cached_vector_store(question, answer):
+def save_cached_vector_store(question, output_response):
     cache_db = get_cached_vector_store()
-    cache_db.add_texts([question], metadatas=[{'answer': answer}])
+    response_json = output_response.model_dump_json()
+    cache_db.add_texts([question], metadatas=[{'output_response': response_json}])

@@ -1,10 +1,8 @@
 import logging
 import os
-import sys
 import pathlib
 
-from multiprocessing import freeze_support, set_start_method
-from src.rag.retrieval import build_rag_chain
+from src.rag.retrieval import process_query
 from src.base_models.Query import Query
 from src.rag.ingestion import load_and_chunk
 from src.rag.vector_store.vectorstore import get_vector_store, create_vector_store, find_cached_vector_store, \
@@ -47,22 +45,14 @@ def read_root():
 @app.post("/api/v1/conversations/")
 def get_message(message: Query):
     logger.info(f"Processing query for conversation {message.phone_number}: {message.question}")
-    response_cache = find_cached_vector_store(message.question)
-    print(response_cache)
-    if response_cache is not None:
-        return {
-            'phone_number': message.phone_number,
-            'query': message.question,
-            'response': response_cache
-        }
-    chain = build_rag_chain(get_vector_store())
-    result = chain.invoke(message.question)
-    save_cached_vector_store(message.question, result.content)
-    return {
-        'phone_number': message.phone_number,
-        'query': message.question,
-        'response': result.content
-    }
+    cached_response = find_cached_vector_store(message.question)
+    if cached_response is not None and cached_response.status_code != "1001":
+        cached_response.phone_number = message.phone_number
+        logger.info(f"Returning cached response for query: {message.question}")
+        return cached_response
+    output_response = process_query(get_vector_store(), message.phone_number, message.question)
+    save_cached_vector_store(message.question, output_response)
+    return output_response
 
 @app.post("/api/v1/rag/load_documents/")
 def load_documents():
