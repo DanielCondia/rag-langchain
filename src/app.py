@@ -14,14 +14,15 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Check if API key is available
-if not os.getenv("GOOGLE_API_KEY"):
-    raise ValueError("GOOGLE_API_KEY environment variable is not set. Please set it in the .env file.")
+# Comentado temporalmente para testing
+# if not os.getenv("GOOGLE_API_KEY"):
+#     raise ValueError("GOOGLE_API_KEY environment variable is not set. Please set it in the .env file.")
 
-if not os.getenv("HUGGINGFACEHUB_API_TOKEN"):
-    raise ValueError("HUGGINGFACEHUB_API_TOKEN environment variable is not set. Please set it in the .env file.")
+# if not os.getenv("HUGGINGFACEHUB_API_TOKEN"):
+#     raise ValueError("HUGGINGFACEHUB_API_TOKEN environment variable is not set. Please set it in the .env file.")
 
-if not os.getenv("LANGSMITH_API_KEY"):
-    raise ValueError("LANGSMITH_API_KEY environment variable is not set. Please set it in the .env file.")
+# if not os.getenv("LANGSMITH_API_KEY"):
+#     raise ValueError("LANGSMITH_API_KEY environment variable is not set. Please set it in the .env file.")
 
 app = FastAPI(title="RAG Service with Gemini", 
               description="A RAG service using Google's Gemini model for embeddings and text generation")

@@ -1,17 +1,25 @@
 import os
 from dotenv import load_dotenv
 
-from langchain_huggingface import HuggingFaceEndpointEmbeddings
+from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 # Load environment variables from .env file
 load_dotenv()
 
 def get_embeddings():
-    return HuggingFaceEndpointEmbeddings(
-        repo_id='BAAI/bge-m3',
-        huggingfacehub_api_token=os.getenv("HUGGINGFACEHUB_API_TOKEN")
-    )
+    # El modelo multilingüe recomendado para español
+    model_name = "sentence-transformers/paraphrase-multilingual-mpnet-base-v2"
+
+    try:
+        return HuggingFaceEmbeddings(
+            model_name=model_name
+        )
+    except Exception as e:
+        # Aquí podrías manejar el error, pero el modelo se descargará
+        # automáticamente en el primer uso.
+        print(f"Error al cargar el modelo de embeddings: {e}")
+        raise
 
 def get_gemini_llm():
     """
