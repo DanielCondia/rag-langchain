@@ -11,12 +11,15 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(level
 logger = logging.getLogger(__name__)
 # Obtener la ruta del directorio base del proyecto
 BASE_DIR = pathlib.Path(__file__).resolve().parent.parent
+S3_BUCKET_NAME = "your-s3-bucket-name"
 
-def create_vector_store(docs, persistence_directory=None):
-    print(BASE_DIR)
-    if persistence_directory is None:
+def create_vector_store(docs, source: str = "local"):
+    if source == "local":
         persistence_directory = 'src/chroma_db_pdf'
-    print(persistence_directory)
+    elif source == "production":
+        persistence_directory = f"s3://{S3_BUCKET_NAME}/chroma_db_pdf"
+    else:
+        raise ValueError("Invalid source. Must be 'local' or 'production'")
 
     embeddings = get_embeddings()
     

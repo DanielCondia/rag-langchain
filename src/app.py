@@ -1,13 +1,15 @@
 import logging
 import os
 import pathlib
+from typing import List
 
+from src.aws.S3DocumentService import S3DocumentService
 from src.rag.retrieval import process_query
 from src.base_models.Query import Query
-from src.rag.ingestion import load_and_chunk
+from src.rag.ingestion import process_documents
 from src.rag.vector_store.vectorstore import get_vector_store, create_vector_store, find_cached_vector_store, \
     save_cached_vector_store
-from fastapi import FastAPI
+from fastapi import FastAPI, BackgroundTasks
 from dotenv import load_dotenv
 
 # Load environment variables
@@ -31,6 +33,10 @@ app = FastAPI(title="RAG Service with Gemini",
 logger = logging.getLogger(__name__)
 # Obtener la ruta del directorio base del proyecto
 BASE_DIR = pathlib.Path(__file__).resolve().parent.parent
+
+def _init_background_task(source: str = "local"):
+    logger.info("Starting background task to load documents...")
+    process_documents(source)
 
 @app.get("/")
 def read_root():
@@ -56,20 +62,12 @@ def get_message(message: Query):
     return output_response
 
 @app.post("/api/v1/rag/load_documents/")
-def load_documents():
-    vector_store = create_vector_store(get_load_pdf('src/data/preguntas_frecuentes.pdf'))
-    if vector_store is not None:
-        return {
-            'status': 'success',
-            'message': 'Documents loaded successfully'
-        }
-    else:
-        return {
-            'status': 'error',
-            'message': 'Failed to load documents'
-        }
+def load_documents(background_tasks: BackgroundTasks, source: str = "local"):
+    logger.info("Received request to load documents. Starting background task.")
+    background_tasks.add_task(_init_background_task, source)
 
-def get_load_pdf(pdf_path):
-    # Unir el directorio base con la ruta relativa del PDF
-    full_path = BASE_DIR / pdf_path
-    return load_and_chunk(full_path)
+    return {
+        'status': 'processing',
+        'message': 'La carga de documentos ha comenzado y se está ejecutando en segundo plano.',
+        'info': 'El proceso puede tardar varios minutos. No se requiere esperar la respuesta del servidor.'
+    }
