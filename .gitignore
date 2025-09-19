@@ -177,5 +177,7 @@ cython_debug/
 chroma_db_cache
 chroma_db_pdf
 
+.idx
+
 src/data
 src/aws/data
