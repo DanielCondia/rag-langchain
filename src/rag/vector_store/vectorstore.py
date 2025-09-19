@@ -91,12 +91,7 @@ def _get_path_from_source(source: str):
 
 
 def _get_cached_vector_store(source: str = "local"):
-    if source == "local":
-        persistence_directory = 'src/chroma_db_cache'
-    elif source == "production":
-        persistence_directory = os.path.join(_EFS_MOUNT_PATH, "chroma_db_cache")
-    else:
-        raise ValueError("Invalid source. Must be 'local' or 'production'")
+    persistence_directory = _get_path_from_source(source)
 
     if not os.path.exists(persistence_directory):
         raise ValueError(f"Vector store directory {persistence_directory} does not exist")
