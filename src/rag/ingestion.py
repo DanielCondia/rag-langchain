@@ -7,7 +7,9 @@ from langchain_community.document_loaders import PyPDFLoader
 
 from src.rag.vector_store.vectorstore import create_vector_store
 
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
+
 
 def get_pdf_files_from_s3():
     s3_service = S3DocumentService("rag-documents-bucket-revo-chat-bot")

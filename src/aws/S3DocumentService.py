@@ -5,7 +5,9 @@ from typing import List
 from pathlib import Path
 from botocore.exceptions import ClientError
 
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
+
 
 
 class S3DocumentService:
@@ -14,7 +16,7 @@ class S3DocumentService:
         self.region = region
         self.s3_client = boto3.client("s3", region_name=self.region)
 
-    def verify_bucket_exists(self) -> bool:
+    def _verify_bucket_exists(self) -> bool:
         """Verifica si el bucket existe y es accesible"""
         try:
             self.s3_client.head_bucket(Bucket=self.bucket_name)
@@ -89,7 +91,7 @@ class S3DocumentService:
         """
         Método principal que obtiene PDFs listos para procesar
         """
-        if not self.verify_bucket_exists():
+        if not self._verify_bucket_exists():
             raise ConnectionError(f"Cannot access S3 bucket {self.bucket_name}")
 
         pdf_keys = self.list_pdf_files()

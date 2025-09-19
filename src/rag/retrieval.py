@@ -10,7 +10,9 @@ from .store.SingletonStore import SingletonStore
 from ..base_models.OutputResponse import OutputResponse
 from ..base_models.PromptResponse import PromptResponse
 
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
+
 
 def build_rag_chain(vector_store):
     llm = get_gemini_llm()
