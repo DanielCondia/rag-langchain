@@ -7,7 +7,10 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 # Load environment variables from .env file
 load_dotenv()
 
-def get_embeddings():
+
+os.environ['HF_HUB_DISABLE_SYMLINKS_WARNING'] = 'true'
+
+def get_model_embedding():
     # El modelo multilingüe recomendado para español
     model_name = "sentence-transformers/paraphrase-multilingual-mpnet-base-v2"
 

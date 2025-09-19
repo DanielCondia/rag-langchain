@@ -1,6 +1,6 @@
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 
-def get_text_splitter(chunk_size=1000, overlap=150, separators=None, documents=None):
+def get_text_splitter(chunk_size=1500, overlap=200, separators=None, documents=None):
     if separators is None:
         separators = ["\n\n", ".", " ", ""]
     text_splitter = RecursiveCharacterTextSplitter(

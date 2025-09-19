@@ -1,14 +1,12 @@
 import logging
 import os
 import pathlib
-from typing import List
 
-from src.aws.S3DocumentService import S3DocumentService
 from src.rag.retrieval import process_query
 from src.base_models.Query import Query
 from src.rag.ingestion import process_documents
 from src.rag.vector_store.vectorstore import get_vector_store, create_vector_store, find_cached_vector_store, \
-    save_cached_vector_store
+    save_cached_vector_store, warm_cache
 from fastapi import FastAPI, BackgroundTasks
 from dotenv import load_dotenv
 
@@ -30,9 +28,15 @@ logger = logging.getLogger(__name__)
 # Obtener la ruta del directorio base del proyecto
 BASE_DIR = pathlib.Path(__file__).resolve().parent.parent
 
+@app.on_event("startup")
+async def startup_event():
+    warm_cache()
+    logger.info("RAG application started. Cache warmed from persistent store.")
+
 def _init_background_task(source: str = "local"):
     logger.info("Starting background task to load documents...")
     process_documents(source)
+    logger.info("Background task completed: Documents loaded successfully.")
 
 @app.get("/")
 def read_root():
@@ -46,14 +50,14 @@ def read_root():
     }
 
 @app.post("/api/v1/conversations/")
-def get_message(message: Query):
+async def get_message(message: Query):
     logger.info(f"Processing query for conversation {message.phone_number}: {message.question}")
     cached_response = find_cached_vector_store(message.question)
     if cached_response is not None and cached_response.status_code != "1001":
         cached_response.phone_number = message.phone_number
         logger.info(f"Returning cached response for query: {message.question}")
         return cached_response
-    output_response = process_query(get_vector_store(), message.phone_number, message.question)
+    output_response = await process_query(get_vector_store(), message.phone_number, message.question)
     save_cached_vector_store(message.question, output_response)
     return output_response
 

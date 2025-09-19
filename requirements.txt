@@ -12,3 +12,6 @@ langchain_huggingface
 langsmith==0.4.13
 langchain-core~=0.3.74
 sentence-transformers
+boto3
+
+huggingface_hub[hf_xet]
