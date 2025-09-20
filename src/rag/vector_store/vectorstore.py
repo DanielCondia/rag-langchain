@@ -94,7 +94,7 @@ def save_cached_vector_store(question, output_response):
         _response_cache.popitem(last=False)
     
     # Chroma cache
-    cache_db = _get_cached_vector_store()
+    cache_db = _get_cached_vector_store(question.source)
     response_json = output_response.model_dump_json()
     timestamp = time.time()
     cache_db.add_texts([question], metadatas=[{'output_response': response_json, 'timestamp': timestamp}])
@@ -130,8 +130,8 @@ def _get_cached_vector_store(source: str = "local"):
     if _cache_vector_store is None:
         persistence_directory = _get_path_from_source(source)
 
-        if not os.path.exists(persistence_directory):
-            raise ValueError(f"Vector store directory {persistence_directory} does not exist")
+        # Create directory if it doesn't exist
+        os.makedirs(persistence_directory, exist_ok=True)
 
         _cache_vector_store = Chroma(
             collection_name='qa_cache',
@@ -141,7 +141,7 @@ def _get_cached_vector_store(source: str = "local"):
     return _cache_vector_store
 
 
-def warm_cache(source: str = "local", max_entries: int = 100):
+def warm_cache(source: str = "production", max_entries: int = 100):
     """Warm the in-memory cache by loading recent entries from persistent Chroma cache."""
     global _response_cache
     cache_db = _get_cached_vector_store(source)
