@@ -86,7 +86,7 @@ def find_cached_vector_store(question):
                 return None
     return None
 
-def save_cached_vector_store(question, output_response):
+def save_cached_vector_store(question, output_response, source: str = "local"):
     # In-memory cache
     _response_cache[question] = output_response
     _response_cache.move_to_end(question)
@@ -94,7 +94,7 @@ def save_cached_vector_store(question, output_response):
         _response_cache.popitem(last=False)
     
     # Chroma cache
-    cache_db = _get_cached_vector_store(question.source)
+    cache_db = _get_cached_vector_store(source)
     response_json = output_response.model_dump_json()
     timestamp = time.time()
     cache_db.add_texts([question], metadatas=[{'output_response': response_json, 'timestamp': timestamp}])

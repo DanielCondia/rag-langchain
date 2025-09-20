@@ -57,8 +57,8 @@ async def get_message(message: Query):
         cached_response.phone_number = message.phone_number
         logger.info(f"Returning cached response for query: {message.question}")
         return cached_response
-    output_response = await process_query(get_vector_store(), message.phone_number, message.question)
-    save_cached_vector_store(message.question, output_response)
+    output_response = await process_query(get_vector_store(message.source), message.phone_number, message.question)
+    save_cached_vector_store(message.question, output_response, message.source)
     return output_response
 
 @app.post("/api/v1/rag/load_documents/")
