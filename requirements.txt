@@ -1,0 +1,22 @@
+langchain-google-genai~=2.1.5
+langchain-chroma
+chromadb
+fastapi~=0.115.13
+uvicorn~=0.34.3
+langchain~=0.3.27
+python-dotenv~=1.1.0
+pypdf
+pydantic~=2.11.7
+langchain-community==0.3.27
+langchain_huggingface
+langsmith==0.4.13
+langchain-core~=0.3.74
+sentence-transformers
+langchain-ollama
+# torch: instalar con soporte CUDA según tu versión de CUDA:
+#   CUDA 12.1: pip install torch --index-url https://download.pytorch.org/whl/cu121
+#   CUDA 12.4: pip install torch --index-url https://download.pytorch.org/whl/cu124
+#   CPU only:  pip install torch
+torch
+
+huggingface_hub[hf_xet]
